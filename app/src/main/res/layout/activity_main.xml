@@ -140,11 +140,68 @@
         android:textSize="12sp" />
     </LinearLayout>
 
+    <LinearLayout
+      android:id="@+id/author"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="32dp"
+      android:background="@drawable/banner"
+      android:contentDescription="@string/author_description"
+      android:foreground="?android:selectableItemBackground"
+      android:gravity="center"
+      android:orientation="vertical"
+      android:padding="28dp">
+
+      <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.3"
+        android:text="@string/created_by"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+      <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:shadowColor="#80200050"
+        android:shadowDy="6"
+        android:shadowRadius="12"
+        android:text="@string/author"
+        android:textColor="#FFFFFF"
+        android:textSize="44sp"
+        android:textStyle="bold" />
+
+      <TextView
+        android:id="@+id/brag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp" />
+    </LinearLayout>
+
+    <TextView
+      android:id="@+id/source"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="center_horizontal"
+      android:layout_marginTop="16dp"
+      android:background="?android:selectableItemBackground"
+      android:gravity="center"
+      android:minHeight="48dp"
+      android:paddingHorizontal="16dp"
+      android:text="@string/source_code"
+      android:textColor="@color/accent"
+      android:textSize="16sp"
+      android:textStyle="bold" />
+
     <TextView
       android:id="@+id/version"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="16dp"
+      android:layout_marginTop="4dp"
       android:gravity="center"
       android:textColor="@color/ink_soft"
       android:textSize="14sp" />

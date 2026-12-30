@@ -28,4 +28,17 @@
   <string name="detailed_log_help">Records the messages exchanged with your devices. It never contains what you type.</string>
   <string name="share_report">Share report</string>
   <string name="version">Version %1$s</string>
+  <string name="source_code">Source code on GitHub</string>
+  <string name="created_by">CREATED BY</string>
+  <string name="author" translatable="false">@rodrigofd</string>
+  <string name="author_description">Created by @rodrigofd. Opens the GitHub profile.</string>
+  <string name="source_url" translatable="false">https://github.com/rodrigofd/slot-follow</string>
+  <string name="author_url" translatable="false">https://github.com/rodrigofd</string>
+  <string-array name="brags">
+    <item>Yes, all of it. Please hold your applause.</item>
+    <item>Your mouse\'s favourite developer.</item>
+    <item>Saving wrists from upside-down mice since 2026.</item>
+    <item>Logitech had one job.</item>
+    <item>Tap here to admire them some more.</item>
+  </string-array>
 </resources>

@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -26,6 +27,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 /** Choose which mouse follows which keyboard, and see what happened. */
@@ -82,6 +84,10 @@ public class MainActivity extends Activity
     detailed.setChecked(Settings.isDetailedLog(this));
     detailed.setOnCheckedChangeListener((view, checked) -> Settings.setDetailedLog(this, checked));
     findViewById(R.id.share).setOnClickListener(view -> shareReport());
+    findViewById(R.id.source).setOnClickListener(view -> openPage(R.string.source_url));
+    findViewById(R.id.author).setOnClickListener(view -> openPage(R.string.author_url));
+    String[] brags = getResources().getStringArray(R.array.brags);
+    ((TextView) findViewById(R.id.brag)).setText(brags[new Random().nextInt(brags.length)]);
     ((TextView) findViewById(R.id.version)).setText(getString(R.string.version, Report.version(this)));
 
     if (state == null && !Report.hasPermission(this))
@@ -176,6 +182,18 @@ public class MainActivity extends Activity
   private void askBatteryExemption()
   {
     startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri()));
+  }
+
+  private void openPage(int url)
+  {
+    try
+    {
+      startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(url))));
+    }
+    catch (ActivityNotFoundException error)
+    {
+      ActivityLog.add("No browser to open " + getString(url));
+    }
   }
 
   private Uri packageUri()
