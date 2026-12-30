@@ -22,3 +22,20 @@ Consequence: leaving within about 3 s of arriving can leave the mouse behind.
 
 Things that did **not** matter: 0x1814 cookies, key reporting through 0x1B04 (accepted, never used), a faster
 connection interval.
+
+## Noticing the border
+
+**Android.** `EdgeService` lays a one-pixel strip along each border in use, while a mouse is connected. Hover events there
+carry the relative movement, which keeps coming when the cursor cannot go further, and say whether Left Ctrl is held. The
+strips are accessibility overlays because the status bar covers ordinary ones.
+
+**Windows.** `EdgeWatcher` reads raw input, which gives the same: movement past the border, and the device it came from.
+AltGr arrives as Left Ctrl + Right Alt on many layouts, so Right Alt cancels.
+
+Both need a short push rather than a touch, and then pause for a second.
+
+## Receivers
+
+On Windows, `Receiver` talks to the Bolt or Unifying receiver over its two vendor channels (usage page `0xFF00`): 7-byte
+reports with id `0x10` and 20-byte ones with id `0x11`. Paired devices are at index 1 to 6. The mouse is sent first, then
+the keyboard. A keyboard that leaves with Left Ctrl down never reports its release, so `EdgeWatcher` releases it.

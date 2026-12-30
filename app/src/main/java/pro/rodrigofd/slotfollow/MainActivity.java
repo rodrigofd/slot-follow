@@ -19,9 +19,12 @@ import android.text.style.RelativeSizeSpan;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 import java.util.ArrayList;
@@ -83,6 +86,7 @@ public class MainActivity extends Activity
     Switch detailed = findViewById(R.id.detailed);
     detailed.setChecked(Settings.isDetailedLog(this));
     detailed.setOnCheckedChangeListener((view, checked) -> Settings.setDetailedLog(this, checked));
+    showEdges();
     findViewById(R.id.share).setOnClickListener(view -> shareReport());
     findViewById(R.id.source).setOnClickListener(view -> openPage(R.string.source_url));
     findViewById(R.id.author).setOnClickListener(view -> openPage(R.string.author_url));
@@ -158,6 +162,11 @@ public class MainActivity extends Activity
     {
       showNotice(R.string.no_keyboards_help, R.string.bluetooth_settings, view -> openBluetoothSettings());
     }
+    else if (Settings.hasEdges(this) && !EdgeService.isEnabled(this))
+    {
+      showNotice(R.string.need_edge_service, R.string.allow,
+        view -> startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+    }
     else
     {
       findViewById(R.id.notice).setVisibility(View.GONE);
@@ -199,6 +208,40 @@ public class MainActivity extends Activity
   private Uri packageUri()
   {
     return Uri.fromParts("package", getPackageName(), null);
+  }
+
+  private void showEdges()
+  {
+    String[] slots = getResources().getStringArray(R.array.edge_slots);
+    for (Edge edge : Edge.values())
+    {
+      Spinner choice = findViewById(edge.view);
+      ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.edge_choice, slots);
+      adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+      choice.setAdapter(adapter);
+      choice.setContentDescription(getString(edge.label));
+      choice.setSelection(Settings.slotBehind(this, edge), false);
+      choice.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener()
+      {
+        @Override
+        public void onItemSelected(AdapterView<?> parent, View view, int slot, long id)
+        {
+          if (slot != Settings.slotBehind(MainActivity.this, edge))
+          {
+            Settings.setSlotBehind(MainActivity.this, edge, slot);
+            ActivityLog.add(edge + " border set to " + slots[slot]);
+          }
+        }
+
+        @Override
+        public void onNothingSelected(AdapterView<?> parent)
+        {
+        }
+      });
+    }
+    Switch keyboard = findViewById(R.id.edges_keyboard);
+    keyboard.setChecked(Settings.edgesTakeKeyboard(this));
+    keyboard.setOnCheckedChangeListener((view, checked) -> Settings.setEdgesTakeKeyboard(this, checked));
   }
 
   private void showDevices()

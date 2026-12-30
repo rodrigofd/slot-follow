@@ -33,6 +33,15 @@ final class Report
     line(text, "Nearby devices permission", hasPermission(context) ? "granted" : "missing");
     line(text, "Battery optimisation", isExempt(context) ? "off for this app" : "ON for this app");
 
+    line(text, "Border service", EdgeService.isRunning() ? "running"
+      : EdgeService.isEnabled(context) ? "allowed, but not running" : "not allowed");
+    text.append("Borders:");
+    for (Edge edge : Edge.values())
+    {
+      text.append(' ').append(edge).append('=').append(Settings.slotBehind(context, edge));
+    }
+    text.append(Settings.edgesTakeKeyboard(context) ? ", with keyboard\n" : ", mouse only\n");
+
     text.append("\nDevices\n");
     List<DeviceInfo> devices = FollowService.devices();
     List<String> mice = FollowService.mice();

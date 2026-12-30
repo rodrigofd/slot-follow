@@ -57,4 +57,11 @@ export const foreground = (px) => wrap(body(px), px, LAYER)
 const circle = (px) => wrap(`<clipPath id="c"><circle cx="512" cy="512" r="512"/></clipPath><g clip-path="url(#c)">
   <rect width="1024" height="1024" fill="url(#bg)"/>${body(px)}</g>`, px, '0 0 1024 1024')
 
-export const variants = [draw, circle]
+export const variants = [draw, circle, (px) => drawOff(px)]
+
+// Paused: grey, and the cord is gone, so nothing follows.
+const GREYS = { '#8B5CFF': '#A9B2C3', '#5B2BE0': '#7A859B', '#2A0F8F': '#535D73', '#7CF5E4': '#D5DBE6', '#12B5C9': '#9AA5B8',
+  '#0E93AE': '#76829A', '#075A80': '#5A657B', '#CFC9F5': '#D3D8E2', '#8F83D8': '#8F99AD', '#1A0A5E': '#2B3242' }
+export const drawOff = (px) => Object.entries(GREYS).reduce((svg, [from, to]) => svg.replaceAll(from, to),
+  wrap(`<rect x="32" y="32" width="960" height="960" rx="230" fill="url(#bg)"/>
+  ${mouse(322, 668, 1.06, 10)}${key(706, 420, 1.16, 8, '')}`, px, '0 0 1024 1024'))

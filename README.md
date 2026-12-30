@@ -23,6 +23,8 @@ underneath. Slot Follow sends it along for you.
 ## Features
 
 - **Choose the pair.** Pick which mouse follows each keyboard, or none.
+- **Switch from the border.** Hold Left Ctrl and push the mouse against a border of the display, and both devices jump
+  to the slot you chose for that border. Works on Android and, with the [Windows app](#windows-app), on your computers.
 - **Fast.** The mouse is told where to go before the keyboard has even disconnected.
 - **Quiet.** It waits for Bluetooth events instead of scanning, and starts by itself after a reboot.
 - **Private.** No root, no account, no internet permission, and no access to what you type.
@@ -59,9 +61,42 @@ On Windows, `.\deploy.ps1 <device>` builds it, installs it and grants the permis
 Then open the app, allow *Nearby devices*, and tap *Keep running* so that Android does not stop it. A mouse that is the
 only one paired is chosen for you.
 
+## Switching from the border
+
+Under **Borders**, choose a slot for each border that should lead somewhere. For example, with a tablet standing below
+the main display of a computer:
+
+| Device | Border | Slot |
+|---|---|---|
+| Computer, slot 1 | Bottom | 3 |
+| Tablet, slot 3 | Top | 1 |
+
+Then hold **Left Ctrl** and push the mouse against that border.
+
+On Android, the app asks you to turn on *Slot Follow borders* under Accessibility. Only an accessibility service may
+notice the mouse at the very edge of the screen, above the status bar. It asks for no other accessibility rights, so it
+cannot read your screen or what you type. If you do not use borders, leave it off.
+
+### Windows app
+
+The Windows app does the borders for a computer whose keyboard and mouse are connected through a **Logi Bolt or
+Unifying receiver**. It lives in the tray and works next to Logi Options+. It reacts only to Logitech mice, and to the
+main display.
+
+To build and install it you need the [.NET SDK](https://dotnet.microsoft.com/download), version 10 or later:
+
+```powershell
+.\windows\install.ps1
+```
+
 ## Limits
 
-- **It cannot bring the mouse back to Android.** The computer you are leaving has to send it. Logi Options+ can.
+- **It does not check who is listening.** If the device behind a border is off, your mouse and keyboard still go there.
+  Use their Easy-Switch buttons to come back.
+- **On Windows, borders do nothing while a program running as administrator has the focus.** Windows hides the mouse from
+  ordinary programs then.
+- **On its own, the Android app cannot bring the mouse back.** The computer you are leaving has to send it. Logi Options+
+  or the Windows app can.
 - **It needs about 3 seconds** after the keyboard connects. Switch away sooner and the mouse may stay behind.
 
 ## Reporting a problem
@@ -75,7 +110,7 @@ Bluetooth addresses are shortened.
 
 ## How it works
 
-Just before it disconnects, the keyboard announces which slot it is going to. The app hears that over Logitech's own
+For following, the app listens to the keyboard. Just before it disconnects, the keyboard announces which slot it is going to. The app hears that over Logitech's own
 Bluetooth service and tells the mouse to go to the same slot.
 
 The details are in [docs/PROTOCOL.md](docs/PROTOCOL.md), including a trap worth knowing if you write HID++ software for

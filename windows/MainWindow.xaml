@@ -1,0 +1,113 @@
+<Window x:Class="SlotFollow.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Slot Follow"
+        Icon="icon/on.ico"
+        Width="720"
+        Height="820"
+        MinWidth="560"
+        MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <LinearGradientBrush x:Key="Banner" StartPoint="0,0" EndPoint="1,0">
+      <GradientStop Color="#5B2BE0" Offset="0" />
+      <GradientStop Color="#C81E8C" Offset="0.5" />
+      <GradientStop Color="#D9480F" Offset="1" />
+    </LinearGradientBrush>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="20" />
+      <Setter Property="Margin" Value="0,12,0,0" />
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,28,0,0" />
+    </Style>
+    <Style x:Key="Soft" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </Window.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,20,28,28">
+      <DockPanel>
+        <Image x:Name="Logo" Width="56" Height="56" Margin="0,0,16,0" />
+        <TextBlock Text="Slot Follow" FontSize="28" FontWeight="Bold" VerticalAlignment="Center" />
+      </DockPanel>
+      <TextBlock Style="{StaticResource Soft}"
+                 Margin="0,14,0,0"
+                 FontSize="14"
+                 Text="Hold Left Ctrl and push the mouse against a border of the main display. Your mouse and keyboard jump to the Easy-Switch slot you chose for that border." />
+
+      <TextBlock Style="{StaticResource Heading}" Text="Borders" />
+      <Border Style="{StaticResource Card}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="150" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <ComboBox x:Name="TopEdge" Grid.Column="1" Width="130" HorizontalAlignment="Center" AutomationProperties.Name="Top border" />
+          <ComboBox x:Name="LeftEdge" Grid.Row="1" Width="130" VerticalAlignment="Center" AutomationProperties.Name="Left border" />
+          <Border Grid.Row="1" Grid.Column="1" Margin="14" CornerRadius="10" BorderThickness="3"
+                  BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                  Background="{DynamicResource ControlFillColorSecondaryBrush}">
+            <TextBlock Text="Main display" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15" />
+          </Border>
+          <ComboBox x:Name="RightEdge" Grid.Row="1" Grid.Column="2" Width="130" VerticalAlignment="Center" AutomationProperties.Name="Right border" />
+          <ComboBox x:Name="BottomEdge" Grid.Row="2" Grid.Column="1" Width="130" HorizontalAlignment="Center" AutomationProperties.Name="Bottom border" />
+        </Grid>
+      </Border>
+
+      <TextBlock Style="{StaticResource Heading}" Text="Devices that switch" />
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock x:Name="NoDevices" Style="{StaticResource Soft}"
+                     Text="None found. Connect your keyboard and mouse to this computer through a Logi Bolt or Unifying receiver, and move them to wake them up." />
+          <StackPanel x:Name="DeviceList" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <CheckBox x:Name="StartWithWindows" Content="Start with Windows" />
+      </Border>
+
+      <DockPanel Margin="0,28,0,0">
+        <Button x:Name="CopyReport" DockPanel.Dock="Right" Content="Copy report" Click="OnCopyReport" />
+        <TextBlock Style="{StaticResource Heading}" Margin="0" Text="Activity" VerticalAlignment="Center" />
+      </DockPanel>
+      <Border Style="{StaticResource Card}">
+        <TextBlock x:Name="Log" Style="{StaticResource Soft}" FontFamily="Cascadia Mono, Consolas" FontSize="12" LineHeight="18" />
+      </Border>
+
+      <Button x:Name="Author" Margin="0,28,0,0" Padding="0" BorderThickness="0" Cursor="Hand"
+              HorizontalAlignment="Stretch" Click="OnOpenAuthor" AutomationProperties.Name="Created by @rodrigofd. Opens the GitHub profile.">
+        <Button.Template>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{StaticResource Banner}" CornerRadius="12" Padding="20">
+              <StackPanel>
+                <TextBlock Text="C R E A T E D   B Y" Foreground="White" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" />
+                <TextBlock Text="@rodrigofd" Foreground="White" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center" />
+                <TextBlock Text="{TemplateBinding Content}" Foreground="White" FontSize="14" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Border>
+          </ControlTemplate>
+        </Button.Template>
+      </Button>
+      <TextBlock HorizontalAlignment="Center" Margin="0,16,0,0">
+        <Hyperlink Click="OnOpenSource">Source code on GitHub</Hyperlink>
+      </TextBlock>
+      <TextBlock x:Name="VersionText" Style="{StaticResource Soft}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>

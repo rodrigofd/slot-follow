@@ -9,6 +9,8 @@ final class Settings
 {
   private static final String FILE = "settings";
   private static final String FOLLOWER = "follower:";
+  private static final String EDGE = "edge:";
+  private static final String EDGES_TAKE_KEYBOARD = "edgesTakeKeyboard";
   private static final String DETAILED_LOG = "detailedLog";
   private static final String NOBODY = "";
 
@@ -39,6 +41,41 @@ final class Settings
   static void setFollower(Context context, String keyboard, String mouse)
   {
     open(context).edit().putString(FOLLOWER + keyboard, mouse == null ? NOBODY : mouse).apply();
+  }
+
+  /** Easy-Switch slot (1 to 3) behind a border of the display, or 0 for none. */
+  static int slotBehind(Context context, Edge edge)
+  {
+    return open(context).getInt(EDGE + edge, 0);
+  }
+
+  static void setSlotBehind(Context context, Edge edge, int slot)
+  {
+    open(context).edit().putInt(EDGE + edge, slot).apply();
+    EdgeService.update();
+  }
+
+  static boolean hasEdges(Context context)
+  {
+    for (Edge edge : Edge.values())
+    {
+      if (slotBehind(context, edge) > 0)
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Whether a keyboard goes along when its mouse is pushed against a border. */
+  static boolean edgesTakeKeyboard(Context context)
+  {
+    return open(context).getBoolean(EDGES_TAKE_KEYBOARD, true);
+  }
+
+  static void setEdgesTakeKeyboard(Context context, boolean value)
+  {
+    open(context).edit().putBoolean(EDGES_TAKE_KEYBOARD, value).apply();
   }
 
   static boolean isDetailedLog(Context context)

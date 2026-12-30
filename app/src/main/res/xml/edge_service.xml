@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+  android:accessibilityFeedbackType="feedbackGeneric"
+  android:canRetrieveWindowContent="false"
+  android:description="@string/edge_service_description"
+  android:isAccessibilityTool="false"
+  android:settingsActivity="pro.rodrigofd.slotfollow.MainActivity"
+  android:summary="@string/edge_service_summary" />

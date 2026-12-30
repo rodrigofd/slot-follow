@@ -25,6 +25,7 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -47,6 +48,7 @@ public class FollowService extends Service implements HidppPeer.Listener
   private static final long GIVE_UP_MS = 60_000;
 
   private static volatile boolean running;
+  private static volatile FollowService instance;
   private static volatile List<DeviceInfo> devices = List.of();
 
   private final Map<String, HidppPeer> keyboards = new TreeMap<>();
@@ -98,6 +100,27 @@ public class FollowService extends Service implements HidppPeer.Listener
       .collect(Collectors.toList());
   }
 
+  static boolean hasMouseHere()
+  {
+    return devices.stream()
+      .anyMatch(device -> !device.isKeyboard() && device.state() == DeviceInfo.State.HERE);
+  }
+
+  /**
+   * Sends a mouse, and the keyboards it follows, to another slot.
+   *
+   * @param slot 1 to 3
+   * @param mouseName what Android's input system calls the mouse that was pushed against the border
+   */
+  static void switchFrom(Edge edge, int slot, String mouseName)
+  {
+    FollowService service = instance;
+    if (service != null)
+    {
+      service.handler.post(() -> service.leaveThrough(edge, slot, mouseName));
+    }
+  }
+
   @Override
   public void onCreate()
   {
@@ -118,6 +141,7 @@ public class FollowService extends Service implements HidppPeer.Listener
     registerReceiver(bluetoothEvents, filter, null, handler, Context.RECEIVER_EXPORTED);
     handler.post(this::syncPeers);
     running = true;
+    instance = this;
   }
 
   @Override
@@ -130,6 +154,7 @@ public class FollowService extends Service implements HidppPeer.Listener
   public void onDestroy()
   {
     running = false;
+    instance = null;
     unregisterReceiver(bluetoothEvents);
     handler.post(() ->
     {
@@ -209,6 +234,44 @@ public class FollowService extends Service implements HidppPeer.Listener
     closeMissing(mice, Set.of());
   }
 
+  private void leaveThrough(Edge edge, int slot, String mouseName)
+  {
+    List<HidppPeer> ready = mice.values().stream().filter(HidppPeer::isReady).collect(Collectors.toList());
+    // As an input device, "MX Master 4" may be called "Logitech MX Master 4".
+    HidppPeer mouse = ready.stream()
+      .filter(peer -> mouseName.toLowerCase(Locale.ROOT).endsWith(peer.name.toLowerCase(Locale.ROOT)))
+      .findFirst()
+      .orElse(ready.size() == 1 ? ready.get(0) : null);
+    if (mouse == null)
+    {
+      ActivityLog.add(edge + " border: " + mouseName + " cannot switch slots, or is not ready yet");
+      return;
+    }
+    finishSwitch();
+    ActivityLog.add(edge + " border: leaving for slot " + slot);
+    follow(null, mouse, slot - 1);
+    if (Settings.edgesTakeKeyboard(this))
+    {
+      keyboards.forEach((address, keyboard) ->
+      {
+        boolean isLinked = mouse.device.getAddress().equals(Settings.follower(this, address, mice()));
+        if (isLinked && keyboard.switchTo(slot - 1))
+        {
+          ActivityLog.add(keyboard.name + ": sent to slot " + slot);
+        }
+      });
+    }
+  }
+
+  private void follow(HidppPeer newLeader, HidppPeer newFollower, int toHost)
+  {
+    leader = newLeader;
+    follower = newFollower;
+    target = toHost;
+    deadline = SystemClock.elapsedRealtime() + GIVE_UP_MS;
+    pushFollower();
+  }
+
   @Override
   public void onLeaving(HidppPeer peer, int toHost)
   {
@@ -216,13 +279,10 @@ public class FollowService extends Service implements HidppPeer.Listener
     {
       finishSwitch();
       String address = Settings.follower(this, peer.device.getAddress(), mice());
-      follower = address == null ? null : mice.get(address);
-      if (follower != null)
+      HidppPeer mouse = address == null ? null : mice.get(address);
+      if (mouse != null)
       {
-        leader = peer;
-        target = toHost;
-        deadline = SystemClock.elapsedRealtime() + GIVE_UP_MS;
-        pushFollower();
+        follow(peer, mouse, toHost);
       }
     }
     ActivityLog.add(peer.name + ": leaves for slot " + (toHost + 1)
@@ -285,6 +345,7 @@ public class FollowService extends Service implements HidppPeer.Listener
     if (!now.equals(devices))
     {
       devices = List.copyOf(now);
+      EdgeService.update();
       if (running)
       {
         getSystemService(NotificationManager.class).notify(NOTIFICATION, notification());

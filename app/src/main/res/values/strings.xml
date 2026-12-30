@@ -23,6 +23,25 @@
   <string name="need_battery">Android may stop the app to save battery, and the mouse would stop following.</string>
   <string name="keep_running">Keep running</string>
 
+  <string name="edges">Borders</string>
+  <string name="edges_help">Hold Left Ctrl and push the mouse against a border to jump to the slot you choose for it.</string>
+  <string name="edge_top">Top border</string>
+  <string name="edge_bottom">Bottom border</string>
+  <string name="edge_left">Left border</string>
+  <string name="edge_right">Right border</string>
+  <string name="this_display">This display</string>
+  <string name="edges_keyboard">Take the keyboard along</string>
+  <string-array name="edge_slots">
+    <item>Nothing</item>
+    <item>Slot 1</item>
+    <item>Slot 2</item>
+    <item>Slot 3</item>
+  </string-array>
+  <string name="need_edge_service">To notice the mouse at a border, turn on Slot Follow under Accessibility. It cannot read your screen or what you type.</string>
+  <string name="edge_service">Slot Follow borders</string>
+  <string name="edge_service_summary">Notices the mouse at a border of the display</string>
+  <string name="edge_service_description">Lets you jump to another Easy-Switch slot by holding Left Ctrl and pushing the mouse against a border of the display. It cannot read your screen or what you type.</string>
+
   <string name="activity">Activity</string>
   <string name="detailed_log">Detailed log</string>
   <string name="detailed_log_help">Records the messages exchanged with your devices. It never contains what you type.</string>
