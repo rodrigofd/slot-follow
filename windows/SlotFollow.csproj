@@ -12,7 +12,7 @@
     <AssemblyName>SlotFollow</AssemblyName>
     <RootNamespace>SlotFollow</RootNamespace>
     <Product>Slot Follow</Product>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>icon\on.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

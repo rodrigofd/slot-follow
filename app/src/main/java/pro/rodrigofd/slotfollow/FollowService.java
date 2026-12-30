@@ -24,6 +24,7 @@ import java.io.FileDescriptor;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -42,10 +43,12 @@ public class FollowService extends Service implements HidppPeer.Listener
   private static final int CLASS_KEYBOARD = 0x540;
   private static final int CLASS_POINTING = 0x580;
 
-  /** How often to check that the mouse has left, and how long to keep trying. */
+  /** How often to check that a device has left. */
   private static final long RETRY_MS = 300;
   /** Also covers a mouse that was asleep: it is sent on if it wakes up here within this time. */
-  private static final long GIVE_UP_MS = 60_000;
+  private static final long MOUSE_PATIENCE_MS = 60_000;
+  /** A keyboard is awake, but has been seen to ignore the command. */
+  private static final long KEYBOARD_PATIENCE_MS = 10_000;
 
   private static volatile boolean running;
   private static volatile FollowService instance;
@@ -56,13 +59,26 @@ public class FollowService extends Service implements HidppPeer.Listener
   private HandlerThread thread;
   private Handler handler;
 
-  // The switch in progress, if follower is not null.
+  /** Devices that should leave but are still here, as far as we know. */
+  private final Map<HidppPeer, Departure> departures = new LinkedHashMap<>();
+  /** The keyboard whose own switch started the departures, if any. */
   private HidppPeer leader;
-  private HidppPeer follower;
-  private int target;
-  private long deadline;
 
-  private final Runnable push = this::pushFollower;
+  private final Runnable push = this::pushDepartures;
+
+  private static final class Departure
+  {
+    /** Zero-based slot. */
+    final int host;
+    final long deadline;
+    int attempts;
+
+    Departure(int host, long deadline)
+    {
+      this.host = host;
+      this.deadline = deadline;
+    }
+  }
 
   private final BroadcastReceiver bluetoothEvents = new BroadcastReceiver()
   {
@@ -218,10 +234,7 @@ public class FollowService extends Service implements HidppPeer.Listener
       boolean missing = !bonded.contains(entry.getKey());
       if (missing)
       {
-        if (entry.getValue() == follower)
-        {
-          finishSwitch();
-        }
+        departures.remove(entry.getValue());
         entry.getValue().close();
       }
       return missing;
@@ -247,29 +260,20 @@ public class FollowService extends Service implements HidppPeer.Listener
       ActivityLog.add(edge + " border: " + mouseName + " cannot switch slots, or is not ready yet");
       return;
     }
-    finishSwitch();
+    cancelDepartures();
     ActivityLog.add(edge + " border: leaving for slot " + slot);
-    follow(null, mouse, slot - 1);
+    sendAway(mouse, slot - 1, MOUSE_PATIENCE_MS);
     if (Settings.edgesTakeKeyboard(this))
     {
       keyboards.forEach((address, keyboard) ->
       {
-        boolean isLinked = mouse.device.getAddress().equals(Settings.follower(this, address, mice()));
-        if (isLinked && keyboard.switchTo(slot - 1))
+        if (keyboard.isReady() && mouse.device.getAddress().equals(Settings.follower(this, address, mice())))
         {
-          ActivityLog.add(keyboard.name + ": sent to slot " + slot);
+          sendAway(keyboard, slot - 1, KEYBOARD_PATIENCE_MS);
         }
       });
     }
-  }
-
-  private void follow(HidppPeer newLeader, HidppPeer newFollower, int toHost)
-  {
-    leader = newLeader;
-    follower = newFollower;
-    target = toHost;
-    deadline = SystemClock.elapsedRealtime() + GIVE_UP_MS;
-    pushFollower();
+    pushDepartures();
   }
 
   @Override
@@ -277,16 +281,18 @@ public class FollowService extends Service implements HidppPeer.Listener
   {
     if (keyboards.containsValue(peer))
     {
-      finishSwitch();
+      cancelDepartures();
       String address = Settings.follower(this, peer.device.getAddress(), mice());
       HidppPeer mouse = address == null ? null : mice.get(address);
       if (mouse != null)
       {
-        follow(peer, mouse, toHost);
+        leader = peer;
+        sendAway(mouse, toHost, MOUSE_PATIENCE_MS);
+        pushDepartures();
       }
     }
     ActivityLog.add(peer.name + ": leaves for slot " + (toHost + 1)
-      + (follower == null ? ", no mouse follows it" : ""));
+      + (departures.isEmpty() ? ", no mouse follows it" : ""));
   }
 
   @Override
@@ -295,44 +301,55 @@ public class FollowService extends Service implements HidppPeer.Listener
     if (peer == leader && peer.isReady())
     {
       // The keyboard is back, so a mouse arriving now is meant to stay.
-      finishSwitch();
+      cancelDepartures();
     }
-    else if (peer == follower && peer.isReady())
+    else if (departures.containsKey(peer) && peer.isReady())
     {
-      pushFollower();
+      pushDepartures();
     }
-    else if (peer == follower && !peer.isConnected())
+    else if (departures.containsKey(peer) && !peer.isConnected())
     {
-      ActivityLog.add(peer.name + ": followed to slot " + (target + 1));
-      finishSwitch();
+      Departure done = departures.remove(peer);
+      ActivityLog.add(peer.name + ": left for slot " + (done.host + 1) + ", attempts: " + done.attempts);
     }
     publish();
   }
 
-  private void pushFollower()
+  private void sendAway(HidppPeer peer, int toHost, long patience)
   {
-    handler.removeCallbacks(push);
-    if (follower == null)
-    {
-      return;
-    }
-    if (SystemClock.elapsedRealtime() > deadline)
-    {
-      ActivityLog.add(follower.name + ": gave up sending it to slot " + (target + 1));
-      finishSwitch();
-      return;
-    }
-    if (follower.switchTo(target))
-    {
-      ActivityLog.add(follower.name + ": sent to slot " + (target + 1));
-    }
-    handler.postDelayed(push, RETRY_MS);
+    departures.put(peer, new Departure(toHost, SystemClock.elapsedRealtime() + patience));
   }
 
-  private void finishSwitch()
+  /** Tells every device that should leave to go, and again a little later, until it has left. */
+  private void pushDepartures()
+  {
+    handler.removeCallbacks(push);
+    departures.entrySet().removeIf(entry ->
+    {
+      HidppPeer peer = entry.getKey();
+      Departure departure = entry.getValue();
+      if (SystemClock.elapsedRealtime() > departure.deadline)
+      {
+        ActivityLog.add(peer.name + ": gave up sending it to slot " + (departure.host + 1)
+          + " after " + departure.attempts + " attempts");
+        return true;
+      }
+      if (peer.switchTo(departure.host) && departure.attempts++ == 0)
+      {
+        ActivityLog.add(peer.name + ": sent to slot " + (departure.host + 1));
+      }
+      return false;
+    });
+    if (!departures.isEmpty())
+    {
+      handler.postDelayed(push, RETRY_MS);
+    }
+  }
+
+  private void cancelDepartures()
   {
     leader = null;
-    follower = null;
+    departures.clear();
     handler.removeCallbacks(push);
   }
 

@@ -29,7 +29,7 @@ public partial class App : Application
 
   internal Settings Settings { get; } = Settings.Load();
 
-  internal static string ProductVersion => typeof(App).Assembly.GetName().Version!.ToString(2);
+  internal static string ProductVersion => typeof(App).Assembly.GetName().Version!.ToString(3);
 
   protected override void OnStartup(StartupEventArgs e)
   {
@@ -134,9 +134,10 @@ public partial class App : Application
     IReadOnlyList<PairedDevice> sent = await Hub.SwitchAsync(slot, device => !Settings.StayBehind.Contains(device.Name));
     ActivityLog.Add($"{edge} border: " + (sent.Count == 0 ? "no device to send"
       : $"{string.Join(" and ", sent.Select(device => device.Name))} sent to slot {slot}"));
-    if (sent.Any(device => device.Kind == DeviceKind.Keyboard))
+    bool hasKeyboard = sent.Any(device => device.Kind == DeviceKind.Keyboard);
+    IReadOnlyList<PairedDevice> stayed = await Hub.InsistAsync(slot, sent);
+    if (hasKeyboard && !stayed.Any(device => device.Kind == DeviceKind.Keyboard))
     {
-      await Task.Delay(500);
       EdgeWatcher.ReleaseControl();
     }
   }

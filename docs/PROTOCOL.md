@@ -7,6 +7,8 @@ Measured on an MX Keys S and an MX Master 4, with Android 17 on a Lenovo tablet.
 - About 50 ms before the keyboard disconnects, it sends the event `[index of feature 0x1814, 0, from, to]` (zero-based).
 - `FollowService` answers with `setCurrentHost(to)` to the mouse. It checks every 300 ms that the mouse has left, and
   keeps trying for 60 s in case the mouse was asleep.
+- When a border is used, the keyboard is told to go in the same way, for up to 10 s. A single command is not enough: a
+  keyboard has been seen to ignore one. Both apps log how many attempts it took.
 - It is a foreground service, started at boot, after updates and when the app is opened. Connections use
   `autoConnect`, so nothing polls or scans.
 

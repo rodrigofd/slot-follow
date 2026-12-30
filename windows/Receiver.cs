@@ -237,6 +237,9 @@ internal sealed class Receiver : IDisposable
 /// <summary>All receivers plugged into this computer.</summary>
 internal sealed class Hub : IDisposable
 {
+  private const int MaxAttempts = 33;
+  private static readonly TimeSpan RetryInterval = TimeSpan.FromMilliseconds(300);
+
   private readonly SemaphoreSlim oneRefresh = new(1, 1);
   private volatile IReadOnlyList<Receiver> receivers = [];
 
@@ -314,6 +317,35 @@ internal sealed class Hub : IDisposable
       }
     }
     return sent;
+  }
+
+  /// <summary>
+  /// Repeats the command to devices that are still here. A keyboard has been seen to ignore it once.
+  /// </summary>
+  /// <returns>The devices that never left.</returns>
+  public async Task<IReadOnlyList<PairedDevice>> InsistAsync(int slot, IReadOnlyList<PairedDevice> sent)
+  {
+    List<PairedDevice> remaining = [.. sent];
+    for (int attempt = 1; ; attempt++)
+    {
+      await Task.Delay(RetryInterval);
+      // Forget a device as soon as it has left, so it is not sent away again when it comes back.
+      foreach (PairedDevice device in remaining.Where(device => !device.IsHere).ToList())
+      {
+        remaining.Remove(device);
+        ActivityLog.Add($"{device.Name}: left for slot {slot}, attempts: {attempt}");
+      }
+      if (remaining.Count == 0 || attempt == MaxAttempts)
+      {
+        break;
+      }
+      await SwitchAsync(slot, remaining.Contains);
+    }
+    foreach (PairedDevice device in remaining)
+    {
+      ActivityLog.Add($"{device.Name}: gave up sending it to slot {slot} after {MaxAttempts} attempts");
+    }
+    return remaining;
   }
 
   public void Dispose()
