@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Slot Follow</string>
+  <string name="intro">When a keyboard leaves this device for another Easy-Switch slot, the mouse you choose goes to the same slot.</string>
+
+  <string name="channel_status">Status</string>
+  <string name="notification_waiting">Waiting for your devices</string>
+  <string name="notification_here">Connected: %1$s</string>
+
+  <string name="state_away">On another slot, or off</string>
+  <string name="state_connecting">Connecting</string>
+  <string name="state_here">Connected and ready</string>
+  <string name="state_unsupported">Not supported</string>
+
+  <string name="followed_by">Mouse that follows it</string>
+  <string name="nobody">None</string>
+  <string name="no_keyboards_help">Pair your Logitech keyboard and mouse in Android\'s Bluetooth settings, each on the same slot number.</string>
+  <string name="bluetooth_settings">Bluetooth settings</string>
+
+  <string name="need_permission">The app needs the Nearby devices permission to talk to your keyboard and mouse.</string>
+  <string name="allow">Allow</string>
+  <string name="need_bluetooth">Bluetooth is off.</string>
+  <string name="need_battery">Android may stop the app to save battery, and the mouse would stop following.</string>
+  <string name="keep_running">Keep running</string>
+
+  <string name="activity">Activity</string>
+  <string name="detailed_log">Detailed log</string>
+  <string name="detailed_log_help">Records the messages exchanged with your devices. It never contains what you type.</string>
+  <string name="share_report">Share report</string>
+  <string name="version">Version %1$s</string>
+</resources>

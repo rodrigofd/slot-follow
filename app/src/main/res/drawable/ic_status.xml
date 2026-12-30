@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24">
+  <!-- Keycap with an arrow cut out -->
+  <path
+    android:fillColor="#FFFFFF"
+    android:fillType="evenOdd"
+    android:pathData="M14,2H20A2.5,2.5 0,0 1,22.5 4.5V10.5A2.5,2.5 0,0 1,20 13H14A2.5,2.5 0,0 1,11.5 10.5V4.5A2.5,2.5 0,0 1,14 2ZM13.8,6.7V8.3H17.4L16.1,9.6L17.2,10.7L20.4,7.5L17.2,4.3L16.1,5.4L17.4,6.7Z" />
+  <!-- Mouse with the wheel cut out -->
+  <path
+    android:fillColor="#FFFFFF"
+    android:fillType="evenOdd"
+    android:pathData="M6,10A4,4 0,0 1,10 14V18A4,4 0,0 1,2 18V14A4,4 0,0 1,6 10ZM5.25,12.5V15H6.75V12.5Z" />
+  <!-- Cord -->
+  <path
+    android:pathData="M6,10V8.5A3,3 0,0 1,9 5.5H11.5"
+    android:strokeWidth="1.6"
+    android:strokeColor="#FFFFFF" />
+</vector>

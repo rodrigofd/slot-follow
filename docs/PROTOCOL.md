@@ -1,0 +1,24 @@
+# How it works
+
+Measured on an MX Keys S and an MX Master 4, with Android 17 on a Lenovo tablet.
+
+- `HidppPeer` talks HID++ 2.0 through Logitech's own GATT service (`00010000-0000-1000-8000-011f2000046d`). Android
+  blocks apps from the standard HID service `0x1812`, but not from this one, so no root or Shizuku is needed.
+- About 50 ms before the keyboard disconnects, it sends the event `[index of feature 0x1814, 0, from, to]` (zero-based).
+- `FollowService` answers with `setCurrentHost(to)` to the mouse. It checks every 300 ms that the mouse has left, and
+  keeps trying for 60 s in case the mouse was asleep.
+- It is a foreground service, started at boot, after updates and when the app is opened. Connections use
+  `autoConnect`, so nothing polls or scans.
+
+## The trap: events go to whoever spoke last
+
+The devices send replies and events only to the channel (HID or vendor GATT) that last made a request or subscribed.
+The kernel driver `hid-logitech-hidpp` queries each device over the HID channel for about a second after it connects.
+If the app asks first, two things go wrong: the kernel loses a reply, stalls for 5 s and starts over, and the "leaving"
+event then goes to the kernel. So the app waits 2.5 s, then makes a request, and repeats it at 8, 15 and 30 s. A reply
+with a foreign software id means it cut the kernel off, and it claims again 7 s later.
+
+Consequence: leaving within about 3 s of arriving can leave the mouse behind.
+
+Things that did **not** matter: 0x1814 cookies, key reporting through 0x1B04 (accepted, never used), a faster
+connection interval.
